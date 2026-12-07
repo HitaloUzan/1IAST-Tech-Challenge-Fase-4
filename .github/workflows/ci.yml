@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # The unit tests cover parsing, retrieval (MMR, filters), prompt building and
+      # analytics; none of them load the embedding model or call an LLM, so CI
+      # installs only what they import instead of the full torch stack.
+      - name: Install test dependencies
+        run: pip install pandas==3.1.0 numpy==2.5.4 python-dotenv==1.2.4 pytest==9.1.1
+
+      - name: Test
+        run: pytest -q tests
